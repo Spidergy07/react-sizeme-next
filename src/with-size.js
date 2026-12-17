@@ -159,6 +159,7 @@ function withSize(config = defaultConfig) {
       }
 
       componentDidMount() {
+        this.unmounted = false
         this.detector = resizeDetector()
         this.determineStrategy(this.props)
         this.handleDOMNode()
@@ -170,11 +171,12 @@ function withSize(config = defaultConfig) {
       }
 
       componentWillUnmount() {
-        // Change our size checker to a noop just in case we have some
-        // late running events.
+        // Ignore late running events. Upstream swapped the checker for a
+        // noop here, which broke the component for good when StrictMode
+        // unmounts and mounts it again in development.
+        this.unmounted = true
         this.uninstall()
-        this.checkIfSizeChanged.cancel()
-        this.hasSizeChanged = () => undefined
+        this.checkIfSizeChanged.cancel({ upcomingOnly: true })
       }
 
       uninstall = () => {
@@ -248,6 +250,7 @@ function withSize(config = defaultConfig) {
       }
 
       checkIfSizeChanged = refreshDelayStrategy(refreshRate, (el) => {
+        if (this.unmounted) return
         const { width, height } = el.getBoundingClientRect()
 
         const next = {

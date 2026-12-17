@@ -10,6 +10,7 @@ First release of the maintained fork, based on react-sizeme 3.0.2.
 - `resizeDetectorStrategy` is accepted and ignored.
 - Fix: new `<SizeMe>` props take effect immediately instead of after the next unrelated render.
 - Fix: two size-aware components on the same element no longer remove each other's listener on unmount.
+- Fix: sizes keep updating after StrictMode's development unmount and remount (React 18+). Upstream replaced its size checker with a no-op on unmount, so a remounted component never updated again.
 - Package: ESM (`.mjs`) and CommonJS builds behind `exports`, ESM type declarations, `sideEffects: false`, peer range `react`/`react-dom` `>=16.8 <20`.
 - Tests moved from Jest + enzyme to Vitest + Testing Library and run on React 18.3 and 19.3.
 

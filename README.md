@@ -69,6 +69,7 @@ Then reinstall and check with `npm ls react-sizeme` (or `yarn why`, `pnpm why`).
 - **`resizeDetectorStrategy` is accepted and ignored.** It only chose between element-resize-detector's strategies.
 - **Fix:** changing the props of `<SizeMe>` (for example `monitorHeight`) now takes effect right away. Upstream only applied a new config after some unrelated re-render.
 - **Fix:** two size-aware components measuring the same element no longer unsubscribe each other on unmount.
+- **Fix:** sizes keep updating under `<StrictMode>` in development. React 18 and 19 unmount and remount components there once; upstream replaced its size checker with a no-op on unmount, so after the remount it never updated again.
 - Components that render only text are skipped instead of passed to the detector, since text has no box to measure.
 
 ### Why ResizeObserver

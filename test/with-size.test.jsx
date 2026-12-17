@@ -321,9 +321,9 @@ describe(`withSize on React ${React.version}`, () => {
     expect(outer).toHaveBeenLastCalledWith(88);
   });
 
-  it('works under StrictMode without warnings', () => {
+  it('keeps measuring under StrictMode, which unmounts and remounts in development', async () => {
     setDefaultSize({ width: 30, height: 30 });
-    const Sized = withSize()(SizeRender);
+    const Sized = withSize({ monitorHeight: true })(SizeRender);
     render(
       <React.StrictMode>
         <Sized />
@@ -331,6 +331,25 @@ describe(`withSize on React ${React.version}`, () => {
     );
     const el = screen.getByTestId('sized');
     expect(observedElements()).toEqual([el]);
+    expect(el.textContent).toBe(expected({ width: 30, height: 30 }));
+    await settle();
+    act(() => resize(el, { width: 60, height: 45 }));
+    expect(el.textContent).toBe(expected({ width: 60, height: 45 }));
+  });
+
+  it('ignores a pending measurement after unmount', () => {
+    vi.useFakeTimers();
+    try {
+      setDefaultSize({ width: 10, height: 10 });
+      const Sized = withSize({ refreshMode: 'debounce', refreshRate: 50 })(SizeRender);
+      const { unmount } = render(<Sized />);
+      unmount();
+      // Would log "Can't perform a React state update on an unmounted component"
+      // on React 17 if the timer still fired; here it must be a no-op.
+      act(() => vi.advanceTimersByTime(100));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('exposes WrappedComponent and a displayName', () => {
