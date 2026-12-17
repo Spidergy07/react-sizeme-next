@@ -1,0 +1,85 @@
+{
+  "name": "react-sizeme-next",
+  "version": "3.1.0",
+  "description": "Maintained React 19 fork of react-sizeme: withSize and SizeMe without findDOMNode, measured with the native ResizeObserver.",
+  "license": "MIT",
+  "author": "Spidergy07",
+  "contributors": [
+    "Sean Matheson <sean@ctrlplusb.com>"
+  ],
+  "homepage": "https://github.com/Spidergy07/react-sizeme-next#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Spidergy07/react-sizeme-next.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Spidergy07/react-sizeme-next/issues"
+  },
+  "keywords": [
+    "react",
+    "react-19",
+    "size",
+    "sizeme",
+    "width",
+    "height",
+    "resize",
+    "ResizeObserver",
+    "findDOMNode"
+  ],
+  "type": "commonjs",
+  "main": "./dist/react-sizeme.js",
+  "module": "./dist/react-sizeme.mjs",
+  "types": "./dist/react-sizeme.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/react-sizeme.d.mts",
+        "default": "./dist/react-sizeme.mjs"
+      },
+      "require": {
+        "types": "./dist/react-sizeme.d.ts",
+        "default": "./dist/react-sizeme.js"
+      }
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=16"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:types": "node scripts/link-self.mjs && tsc -p test/types",
+    "test:dist": "vitest run --config vitest.dist.config.mjs",
+    "check:package": "publint --strict && attw --pack .",
+    "verify": "npm run build && npm test && npm run test:types && npm run test:dist && npm run check:package",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "throttle-debounce": "^5.0.2"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0 <20",
+    "react-dom": ">=16.8.0 <20"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

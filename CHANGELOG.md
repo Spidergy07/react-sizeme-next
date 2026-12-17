@@ -1,0 +1,21 @@
+# Changelog
+
+## 3.1.0 (react-sizeme-next)
+
+First release of the maintained fork, based on react-sizeme 3.0.2.
+
+- React 19 support: `findDOMNode` is no longer used. The measured element is found from a ref on the internal wrapper, without adding DOM.
+- Sizes come from the native `ResizeObserver`. `element-resize-detector`, `invariant` and `shallowequal` were removed; `throttle-debounce` was updated to 5.x.
+- The first measurement happens while the component mounts, so the placeholder is not painted.
+- `resizeDetectorStrategy` is accepted and ignored.
+- Fix: new `<SizeMe>` props take effect immediately instead of after the next unrelated render.
+- Fix: two size-aware components on the same element no longer remove each other's listener on unmount.
+- Package: ESM (`.mjs`) and CommonJS builds behind `exports`, ESM type declarations, `sideEffects: false`, peer range `react`/`react-dom` `>=16.8 <20`.
+- Tests moved from Jest + enzyme to Vitest + Testing Library and run on React 18.3 and 19.3.
+
+## Upstream history
+
+We follow semantic versioning.
+
+See the [releases](https://github.com/ctrlplusb/react-sizeme/releases) page on
+GitHub for information regarding each release.
