@@ -5,7 +5,8 @@
  * into the measured element and set `position: relative` on it. The contract
  * the HOC relies on is kept:
  *  - listenTo(element, callback) calls callback(element) once right away
- *    (element-resize-detector's default `callOnAdd`), then on every size change.
+ *    (element-resize-detector's default `callOnAdd`), then on the animation
+ *    frame after each size change.
  *  - unlisten(element, callback) stops one callback; the element is no longer
  *    observed once it has no callbacks left.
  *
@@ -15,19 +16,37 @@
 
 let detector
 
+function nextFrame(fn) {
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(fn)
+  else setTimeout(fn, 0)
+}
+
 function createDetector() {
   const listeners = new Map()
+  const changed = new Set()
   let observer = null
+
+  function notify() {
+    const elements = Array.from(changed)
+    changed.clear()
+    elements.forEach((element) => {
+      const callbacks = listeners.get(element)
+      if (callbacks)
+        Array.from(callbacks).forEach((callback) => callback(element))
+    })
+  }
 
   function getObserver() {
     if (!observer && typeof ResizeObserver !== 'undefined') {
+      // Updating React state inside the observer callback can resize the
+      // observed element again in the same frame ("ResizeObserver loop
+      // completed with undelivered notifications"), notably on legacy
+      // ReactDOM.render roots that render synchronously. Hand the change to
+      // the next frame instead, like element-resize-detector did.
       observer = new ResizeObserver((entries) => {
-        for (let i = 0; i < entries.length; i++) {
-          const element = entries[i].target
-          const callbacks = listeners.get(element)
-          if (callbacks)
-            Array.from(callbacks).forEach((callback) => callback(element))
-        }
+        const scheduled = changed.size > 0
+        for (let i = 0; i < entries.length; i++) changed.add(entries[i].target)
+        if (!scheduled) nextFrame(notify)
       })
     }
     return observer
@@ -40,7 +59,9 @@ function createDetector() {
         callbacks = new Set()
         listeners.set(element, callbacks)
         const ro = getObserver()
-        if (ro) ro.observe(element)
+        // Border box, so padding and border changes are reported too, matching
+        // the getBoundingClientRect() size the HOC passes down.
+        if (ro) ro.observe(element, { box: 'border-box' })
       }
       callbacks.add(callback)
       callback(element)
@@ -52,6 +73,7 @@ function createDetector() {
       callbacks.delete(callback)
       if (callbacks.size === 0) {
         listeners.delete(element)
+        changed.delete(element)
         if (observer) observer.unobserve(element)
       }
     },

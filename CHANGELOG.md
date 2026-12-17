@@ -5,7 +5,8 @@
 First release of the maintained fork, based on react-sizeme 3.0.2.
 
 - React 19 support: `findDOMNode` is no longer used. The measured element is found from a ref on the internal wrapper, without adding DOM.
-- Sizes come from the native `ResizeObserver`. `element-resize-detector`, `invariant` and `shallowequal` were removed; `throttle-debounce` was updated to 5.x.
+- Sizes come from the native `ResizeObserver` (border box, notifications on the next animation frame). `element-resize-detector`, `invariant` and `shallowequal` were removed; `throttle-debounce` was updated to 5.x.
+- Elements React 19 hoists into `<head>` are skipped when looking for the element to measure.
 - The first measurement happens while the component mounts, so the placeholder is not painted.
 - `resizeDetectorStrategy` is accepted and ignored.
 - Fix: new `<SizeMe>` props take effect immediately instead of after the next unrelated render.

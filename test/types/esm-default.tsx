@@ -5,7 +5,12 @@ function Box({ size }: SizeMeProps & { label: string }) {
   return <div>{size.width}</div>
 }
 
-const A = sizeMe({ monitorHeight: true, refreshMode: 'debounce', refreshRate: 32, noPlaceholder: true })(Box)
+const A = sizeMe({
+  monitorHeight: true,
+  refreshMode: 'debounce',
+  refreshRate: 32,
+  noPlaceholder: true,
+})(Box)
 const a = <A label="a" onSize={(s) => s.height} />
 // @ts-expect-error label is required
 const b = <A />

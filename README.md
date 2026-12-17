@@ -63,7 +63,7 @@ Then reinstall and check with `npm ls react-sizeme` (or `yarn why`, `pnpm why`).
 
 ## What changed compared to upstream
 
-- **No findDOMNode.** The HOC still measures the first DOM element your component renders. It gets there from a ref on its own internal wrapper and then walks React's fiber tree, which is what `findDOMNode` did internally. Nothing is added to the DOM. This relies on React internals that have been stable from React 16 to 19, and the test suite checks the result against the real `findDOMNode` on React 18.
+- **No findDOMNode.** The HOC still measures the first DOM element your component renders. It gets there from a ref on its own internal wrapper and then walks React's fiber tree, which is what `findDOMNode` did internally. Nothing is added to the DOM. This relies on React internals that have been stable from React 16 to 19, and the test suite checks the result against the real `findDOMNode` on React 18. On React 19, elements React hoists into `<head>` (`<title>`, `<meta>`, `<link>`, async `<script>`) are skipped, since they are not inside your component.
 - **ResizeObserver instead of element-resize-detector.** See [why](#why-resizeobserver) below.
 - **No placeholder flash.** The first measurement now happens while the component mounts, before the browser paints, instead of a frame later. The placeholder is still rendered first, so the size your component receives first is still the placeholder's size, as before. With `refreshMode: 'debounce'` the first measurement waits `refreshRate` ms, as before.
 - **`resizeDetectorStrategy` is accepted and ignored.** It only chose between element-resize-detector's strategies.
@@ -76,7 +76,12 @@ Then reinstall and check with `npm ls react-sizeme` (or `yarn why`, `pnpm why`).
 
 element-resize-detector 1.2.4 (last release 2021) makes an element observable by injecting hidden scroll-detection elements into it and by setting `position: relative` on it when it is statically positioned. That changes the DOM React manages and can change layout. `ResizeObserver` does the same job natively, without touching the element, and is available in every browser React 19 supports (Chrome 64, Firefox 69, Safari 13.1 and later). Dropping it also removes `element-resize-detector` and its `batch-processor` dependency, plus `invariant` and `shallowequal`, which are replaced by a few lines of code.
 
-Behaviour stays the same where it matters: like element-resize-detector's default `callOnAdd`, the element is measured once when observation starts, even at 0x0 (a plain ResizeObserver would not report a 0x0 element), and every later change goes through the same throttle or debounce. Where `ResizeObserver` does not exist (very old browsers, jsdom in tests) you get that first measurement only. Add a polyfill if you need updates there.
+Behaviour stays the same where it matters:
+
+- Like element-resize-detector's default `callOnAdd`, the element is measured once when observation starts, even at 0x0 (a plain ResizeObserver would not report a 0x0 element).
+- The border box is observed, so padding and border changes are reported, matching the `getBoundingClientRect()` size you receive.
+- Changes are handed over on the next animation frame, as element-resize-detector did. Updating state inside the observer callback could otherwise trigger "ResizeObserver loop completed with undelivered notifications", for example on synchronous `ReactDOM.render` roots.
+- Every change then goes through the same throttle or debounce as before. Where `ResizeObserver` does not exist (very old browsers, jsdom in tests) you get that first measurement only. Add a polyfill if you need updates there.
 
 ## Usage
 
@@ -136,6 +141,12 @@ Globals:
 ### Placeholder
 
 Without `noPlaceholder`, the first render is a placeholder `div` instead of your component, so the first size can be read before your component tree renders. It gets your `className` and `style` props, or `width: 100%; height: 100%` if you pass neither. As soon as it is measured your component renders in its place, and from then on your component's own element is measured.
+
+## Limitations
+
+- Finding the element reads React's fiber tree, which is not public API. It is checked against the real `findDOMNode` on React 18 in the test suite and works on 16.8 to 19.3, but a future React major could change it.
+- Like before, only the first DOM element your component renders is measured, and a component that switches its root element through its own state (without the HOC re-rendering) keeps the old one until the HOC updates.
+- Browsers without `ResizeObserver` get the first measurement only. The `box` option needs Chrome 84, Firefox 92 or Safari 15.4; older browsers fall back to the content box.
 
 ## Development
 

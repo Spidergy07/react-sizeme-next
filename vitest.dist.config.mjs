@@ -7,5 +7,7 @@ export default defineConfig({
     include: ['test/dist.test.*'],
     exclude: ['**/node_modules/**'],
     setupFiles: ['test/setup.js'],
+    // Leave requestAnimationFrame to the test setup's own frame queue.
+    fakeTimers: { toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'Date'] },
   },
 });

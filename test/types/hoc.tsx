@@ -1,6 +1,10 @@
 // Ported from upstream src/__tests__/typescript/hoc.tsx (typings-tester -> tsc).
 import * as React from 'react'
-import { withSize, SizeMeProps, WithSizeOnSizeCallback } from 'react-sizeme-next'
+import {
+  withSize,
+  SizeMeProps,
+  WithSizeOnSizeCallback,
+} from 'react-sizeme-next'
 
 interface MyComponentProps extends SizeMeProps {
   id: number
