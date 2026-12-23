@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.1.1
+
+No code changes. Published from GitHub Actions with npm provenance.
+
 ## 3.1.0 (react-sizeme-next)
 
 First release of the maintained fork, based on react-sizeme 3.0.2.

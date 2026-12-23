@@ -1,6 +1,6 @@
 {
   "name": "react-sizeme-next",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Maintained React 19 fork of react-sizeme: withSize and SizeMe without findDOMNode, measured with the native ResizeObserver.",
   "license": "MIT",
   "author": "Spidergy07",
